@@ -19,6 +19,11 @@ try{
     db.prepare("INSERT INTO settings(key,value) VALUES('auth.setup_allowed','1') ON CONFLICT(key) DO UPDATE SET value='1'").run();
     db.prepare('DELETE FROM sessions').run();
     db.prepare('DELETE FROM login_attempts').run();
+    for(const table of ['passkeys','passkey_challenges']){
+      if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
+        db.prepare('DELETE FROM '+table).run();
+    }
+    db.prepare("DELETE FROM settings WHERE key='auth.passkey_user_id'").run();
   }).immediate();
   console.log('One-time Create Login enabled. Open the app immediately in a trusted network.');
 }finally{db.close();}

@@ -22,6 +22,12 @@ function storeCredential(db: Database.Database, encoded: string) {
   // Revoke old sessions and stale IP locks whenever a credential is installed.
   db.prepare('DELETE FROM sessions').run();
   db.prepare('DELETE FROM login_attempts').run();
+  // Password reset revokes persistent passkeys and outstanding challenges.
+  for(const table of ['passkeys','passkey_challenges']){
+    if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
+      db.prepare('DELETE FROM '+table).run();
+  }
+  db.prepare("DELETE FROM settings WHERE key='auth.passkey_user_id'").run();
 }
 export function loginState(db: Database.Database, legacy = ''): LoginState {
   const stored = readSetting(db,PASSWORD_KEY);

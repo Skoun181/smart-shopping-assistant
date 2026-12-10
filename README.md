@@ -2,7 +2,7 @@
 
 **Dein Haushalt. Deine Einkaufsliste. Deine Daten.**
 
-![Stable](https://img.shields.io/badge/stable-1.0.7-16a34a) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![SQLite](https://img.shields.io/badge/database-SQLite-003b57)
+![Stable](https://img.shields.io/badge/stable-1.0.8-16a34a) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![SQLite](https://img.shields.io/badge/database-SQLite-003b57)
 
 Eine selbst gehostete, mobilfreundliche Web-App für gemeinsame Einkäufe und Vorräte. Haushaltsdaten bleiben in der lokalen SQLite-Datenbank. Keine Cloud für die Kernfunktionen.
 
@@ -29,7 +29,7 @@ Voraussetzungen: Docker Engine, bei Compose das Compose-v2-Plugin, Linux AMD64/x
 ```bash
 mkdir -p ~/apps/smart-shopping-assistant
 cd ~/apps/smart-shopping-assistant
-curl -fsSL https://raw.githubusercontent.com/Skoun181/smart-shopping-assistant/v1.0.7/compose.dockerhub.yaml -o compose.yaml
+curl -fsSL https://raw.githubusercontent.com/Skoun181/smart-shopping-assistant/v1.0.8/compose.dockerhub.yaml -o compose.yaml
 ```
 
 Alternativ `compose.yaml` mit folgendem Inhalt selbst erstellen:
@@ -37,7 +37,7 @@ Alternativ `compose.yaml` mit folgendem Inhalt selbst erstellen:
 ```yaml
 services:
   shopping:
-    image: docker.io/skoun181/smart-shopping-assistant:1.0.7
+    image: docker.io/skoun181/smart-shopping-assistant:1.0.8
     restart: unless-stopped
     init: true
     ports:
@@ -62,12 +62,12 @@ sudo docker compose up -d
 sudo docker compose ps
 ```
 
-Bei GHCR stattdessen `ghcr.io/skoun181/smart-shopping-assistant:1.0.7` verwenden.
+Bei GHCR stattdessen `ghcr.io/skoun181/smart-shopping-assistant:1.0.8` verwenden.
 
 ### B – Docker Pull und Docker Run
 
 ```bash
-sudo docker pull skoun181/smart-shopping-assistant:1.0.7
+sudo docker pull skoun181/smart-shopping-assistant:1.0.8
 sudo docker volume create ssa_run_data
 sudo docker run -d \
   --name smart-shopping-assistant \
@@ -76,7 +76,7 @@ sudo docker run -d \
   -v ssa_run_data:/data \
   --security-opt no-new-privileges:true --cap-drop ALL \
   --read-only --tmpfs /tmp:rw,nosuid,noexec,size=64m \
-  skoun181/smart-shopping-assistant:1.0.7
+  skoun181/smart-shopping-assistant:1.0.8
 ```
 
 ### C – Git Clone und lokaler Build
@@ -84,7 +84,7 @@ sudo docker run -d \
 ```bash
 mkdir -p ~/apps
 cd ~/apps
-git clone --branch v1.0.7 https://github.com/Skoun181/smart-shopping-assistant.git
+git clone --branch v1.0.8 https://github.com/Skoun181/smart-shopping-assistant.git
 cd smart-shopping-assistant
 sudo docker compose up -d --build
 sudo docker compose ps
@@ -99,7 +99,7 @@ Neuen normalen Compose-Stack erstellen. Variante A mit benanntem Volume funktion
 ```yaml
 services:
   shopping:
-    image: docker.io/skoun181/smart-shopping-assistant:1.0.7
+    image: docker.io/skoun181/smart-shopping-assistant:1.0.8
     container_name: shopping
     restart: unless-stopped
     init: true
@@ -117,11 +117,11 @@ services:
 ```
 
 1. Datenordner anlegen, falls er noch nicht existiert: `sudo mkdir -p /volume2/docker/shopping`.
-2. Der nichtprivilegierte Container-Benutzer muss dort schreiben können. Seine UID/GID ermitteln: `sudo docker run --rm --entrypoint id skoun181/smart-shopping-assistant:1.0.7`. Bei einem neuen leeren Ordner entsprechende Eigentümer/Rechte bzw. DSM-ACL setzen; bestehende Daten nicht unüberlegt rekursiv umberechtigen.
+2. Der nichtprivilegierte Container-Benutzer muss dort schreiben können. Seine UID/GID ermitteln: `sudo docker run --rm --entrypoint id skoun181/smart-shopping-assistant:1.0.8`. Bei einem neuen leeren Ordner entsprechende Eigentümer/Rechte bzw. DSM-ACL setzen; bestehende Daten nicht unüberlegt rekursiv umberechtigen.
 3. Compose einfügen. Keine Environment Variables erforderlich. Bei bestehenden Stacks den bisherigen Datenpfad und Projektnamen beibehalten.
 4. Validate und Deploy/Redeploy. Die App ist unter `http://SYNOLOGY-IP:4445` erreichbar.
 
-[Synology-Compose-Vorlage](https://github.com/Skoun181/smart-shopping-assistant/blob/v1.0.7/compose.synology.yaml)
+[Synology-Compose-Vorlage](https://github.com/Skoun181/smart-shopping-assistant/blob/v1.0.8/compose.synology.yaml)
 
 ### E – Develop separat testen
 
@@ -142,6 +142,8 @@ GHCR-Tag `develop`, Host-Port 3008, separates Volume. Diese Vorschau nie mit Pro
 4. Passwort erstellen. Danach gelangst du zur Anwendung.
 5. Künftige Anmeldungen benötigen nur dieses Passwort, keinen Benutzernamen.
 
+**Neu ab Stable 1.0.8:** 24 Stunden Sitzungsdauer ab Anmeldung und optionale Passkeys unter Einstellungen → Passkeys. HTTPS mit vertrauenswürdigem Zertifikat ist erforderlich. Vor dem Update einer HTTPS-Proxy-Installation `TRUSTED_PROXY_IPS` und `PUBLIC_ORIGIN` im Docker-Stack setzen. Passwortlogin bleibt verfügbar; Passkeys werden für den jeweiligen Hostnamen registriert. [Netzwerk-Konfiguration](docs/network-access.md).
+
 Der Salt/Hash (scrypt) wird in SQLite gespeichert, nicht das Klartextpasswort. Ohne das Datenvolume wird auch die Login-Konfiguration nicht erhalten. Die Einrichtung wird nach dem ersten erfolgreichen Anlegen serverseitig gesperrt.
 
 ## Port und Version ändern
@@ -149,7 +151,7 @@ Der Salt/Hash (scrypt) wird in SQLite gespeichert, nicht das Klartextpasswort. O
 Direkt im Compose-Stack, z. B.:
 
 ```yaml
-image: docker.io/skoun181/smart-shopping-assistant:1.0.7
+image: docker.io/skoun181/smart-shopping-assistant:1.0.8
 ports:
   - "8080:3000"
 ```
@@ -176,7 +178,7 @@ Bei Git-Builds im bestehenden Projekt:
 
 ```bash
 git fetch origin --tags
-git checkout v1.0.7
+git checkout v1.0.8
 sudo docker compose up -d --build
 ```
 
@@ -221,7 +223,7 @@ Unter **Einstellungen → Daten sichern & umziehen**:
 
 Der ZIP-Import ersetzt Haushaltsdaten, nicht die Zugangsdaten der Zielinstanz. Maximale ZIP-Größe 32 MiB, maximal 24 MiB Datenpayload. Validierung von ZIP, Prüfsummen, Version, Schema und Beziehungen. Vor dem Überschreiben wird ein Sicherheits-Backup unter `/data/backups/` angelegt; SQLite-Transaktion schützt vor teilweise importierten Daten. ZIP ist nicht verschlüsselt.
 
-[Ausführliche Schritt-für-Schritt-Anleitung](https://github.com/Skoun181/smart-shopping-assistant/blob/v1.0.7/docs/backup-and-migration.md)
+[Ausführliche Schritt-für-Schritt-Anleitung](https://github.com/Skoun181/smart-shopping-assistant/blob/v1.0.8/docs/backup-and-migration.md)
 
 ### Vollständige SQLite-Notfallsicherung (inklusive Zugangsdaten)
 
@@ -266,9 +268,9 @@ sudo docker compose logs --tail=100 shopping
 curl -fsS http://127.0.0.1:3000/api/v1/health
 ```
 
-Bei abweichendem Host-Port anpassen. Health-API meldet Version 1.0.7. Bei Synology Schreibrechte auf /data prüfen. Keine Zugangsdaten oder Datenbankdateien in Issues/Logs veröffentlichen.
+Bei abweichendem Host-Port anpassen. Health-API meldet Version 1.0.8. Bei Synology Schreibrechte auf /data prüfen. Keine Zugangsdaten oder Datenbankdateien in Issues/Logs veröffentlichen.
 
-- Ausschließlich vertrauenswürdige private Netze, kein ungesicherter öffentlicher Zugriff. HTTPS empfohlen. Der vereinfachte Proxy vertraut X-Forwarded-Proto. NGINX: korrekter Host, Protokoll, SSE-Buffering aus, client_max_body_size 34m für ZIP. [Netzwerk-Anleitung](https://github.com/Skoun181/smart-shopping-assistant/blob/v1.0.7/docs/network-access.md).
+- Ausschließlich vertrauenswürdige private Netze, kein ungesicherter öffentlicher Zugriff. HTTPS empfohlen. HTTPS-Proxy: TRUSTED_PROXY_IPS und PUBLIC_ORIGIN müssen passend konfiguriert sein; untrusted Forwarded-Header werden ignoriert. NGINX: korrekter Host, Protokoll, SSE-Buffering aus, client_max_body_size 34m für ZIP. [Netzwerk-Anleitung](https://github.com/Skoun181/smart-shopping-assistant/blob/v1.0.8/docs/network-access.md).
 - Scrypt, serverseitige Sessions, HttpOnly-Cookies, Login-Limits, Same-Origin-Prüfung, Eingabevalidierung. Nichtprivilegierter Container, schreibgeschütztes Root-Dateisystem.
 - Automatische Tests und Audit ersetzen kein unabhängiges Sicherheits-Audit.
 

@@ -19,7 +19,7 @@ export const BACKUP_TABLES=[
   'product_variants','shopping_items','pantry_items','pantry_imports',
   'shopping_pantry_transfers'
 ] as const;
-const OMITTED=['schema_migrations','sessions','login_attempts','change_events','settings'];
+const OMITTED=['schema_migrations','sessions','login_attempts','change_events','settings','passkeys','passkey_challenges'];
 const MAX_DATA_BYTES=24*1024*1024;
 const MAX_ROWS=100000;
 function fail(message:string):never{throw new Error(message);}
@@ -29,7 +29,7 @@ function appVersion():string{
   return value;
 }
 export function schemaMigrations(db:Database.Database):string[]{
-  return (db.prepare('SELECT name FROM schema_migrations ORDER BY name').all() as {name:string}[]).map(x=>x.name);
+  return (db.prepare('SELECT name FROM schema_migrations ORDER BY name').all() as {name:string}[]).map(x=>x.name).filter(name=>name!=='0006_passkeys_and_daily_sessions.sql');
 }
 function columns(db:Database.Database,table:string):string[]{
   if(!BACKUP_TABLES.includes(table as (typeof BACKUP_TABLES)[number]))return fail('Unsupported table');

@@ -4,7 +4,7 @@ import { database, now } from './db';
 import { loginState, createPassword, verifyPassword } from './credentials';
 
 const SESSION_COOKIE = 'shopping_session';
-const SESSION_MS = 14 * 24 * 60 * 60 * 1000;
+export const SESSION_MS = 24 * 60 * 60 * 1000;
 const WINDOW_MS = 15 * 60 * 1000;
 
 export function credentialState() { return loginState(database(),process.env.APP_PASSWORD_HASH??''); }
@@ -26,7 +26,8 @@ export function getSession(cookies: Cookies, secure: boolean): string | null {
   const raw = cookies.get(cookieName(secure));
   if (!raw || !/^[A-Za-z0-9_-]{40,64}$/.test(raw)) return null;
   const digest = tokenDigest(raw);
-  const found = database().prepare('SELECT token_hash FROM sessions WHERE token_hash = ? AND expires_at > ?').get(digest, now());
+  const t = now();
+  const found = database().prepare('SELECT token_hash FROM sessions WHERE token_hash = ? AND expires_at > ? AND created_at > ?').get(digest, t, t - SESSION_MS);
   return found ? digest : null;
 }
 export function deleteSession(cookies: Cookies, secure: boolean): void {

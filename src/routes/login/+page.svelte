@@ -1,10 +1,29 @@
 <script lang="ts">
   import { goto, invalidateAll } from '$app/navigation';
+  import { onMount } from 'svelte';
+  import { browserSupportsWebAuthn, startAuthentication, type PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
   import type { PageData } from './$types';
   export let data:PageData;
   let password='',confirmation='',busy=false,message='';
   $: setup=data.loginState==='setup';
   $: locked=data.loginState==='locked';
+  let passkeySupported=false;
+  onMount(()=>{passkeySupported=window.isSecureContext&&browserSupportsWebAuthn();});
+  async function passkeyLogin(){
+    if(busy||!passkeySupported||!data.passkeysEnabled)return;
+    busy=true;message='';
+    try{
+      const post=(body:unknown)=>fetch('/api/v1/auth/passkeys/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const first=await post({action:'options'});
+      if(!first.ok)throw Error(first.status===429?'Zu viele Versuche. Bitte später erneut probieren.':'Passkey-Anmeldung nicht verfügbar.');
+      const optionsJSON:PublicKeyCredentialRequestOptionsJSON=await first.json();
+      const credential=await startAuthentication({optionsJSON});
+      const result=await post({action:'verify',credential});
+      if(!result.ok)throw Error(result.status===429?'Zu viele Versuche. Bitte später erneut probieren.':'Passkey konnte nicht bestätigt werden.');
+      password='';confirmation='';await goto('/',{invalidateAll:true});
+    }catch(cause){message=cause instanceof Error&&cause.name==='NotAllowedError'?'Passkey-Anmeldung abgebrochen.':'Passkey-Anmeldung fehlgeschlagen. Du kannst dein Passwort verwenden.';}
+    finally{busy=false;}
+  }
   async function submit(){
     if(busy||locked)return;
     message='';
@@ -34,6 +53,10 @@
       <div class="notice" role="alert"><strong>Login-Einrichtung gesperrt</strong><p>Diese bestehende Installation hat kein gültiges gespeichertes Passwort. Der Serverbesitzer muss die Einrichtung lokal freigeben. Siehe README – Passwort zurücksetzen.</p></div>
     {:else}
       {#if setup}<p class="notice">Einmalige Einrichtung. Verwende mindestens 12 Zeichen. Richte die App ausschließlich in einem vertrauenswürdigen privaten Netz ein.</p>{/if}
+      {#if !setup && data.passkeysEnabled && passkeySupported}
+        <button class="passkey" type="button" disabled={busy} onclick={passkeyLogin}>🔑 Mit Passkey anmelden</button>
+        <p class="alternative">oder mit Passwort</p>
+      {/if}
       <form onsubmit={(e)=>{e.preventDefault();submit();}}>
         <label for="password">{setup?'Neues gemeinsames Passwort':'Gemeinsames Passwort / Shared password'}</label>
         <input id="password" type="password" bind:value={password} minlength={setup?12:1} maxlength="1024" required disabled={busy} autocomplete={setup?'new-password':'current-password'} />
@@ -53,5 +76,6 @@
   .logo{font-size:44px}h1{font-size:29px;margin:10px 0}p{color:#aab4bf}form{text-align:left;margin-top:26px;display:grid;gap:12px}
   label{font-size:13px;color:#cdd6df}input{height:50px;border-radius:11px;background:#131920;border:1px solid #647080;color:white;padding:0 14px;min-width:0}
   button{margin-top:8px;height:50px;background:#a7f3d0;color:#14221f;border:0;border-radius:12px;font-weight:700;cursor:pointer}
+  .passkey{width:100%;margin-top:20px}.alternative{font-size:13px;margin:12px 0 -12px}
   button:disabled{opacity:.55}.error{color:#ff9696}.notice{margin-top:18px;padding:12px;font-size:13px;text-align:left;background:#131920;border:1px solid #647080;border-radius:11px;line-height:1.5}
 </style>

@@ -1,6 +1,6 @@
-# Netzwerkzugriff (1.0.7 Stable)
+# Netzwerkzugriff (1.0.8 Stable)
 
-Direkter Zugriff und Reverse Proxy verwenden denselben HTTP-Port 3000 (bzw. den direkt in Compose gesetzten Host-Port). Keine zusätzliche Compose-Datei, keine Proxy-IP-Freigabeliste und keine .env-Datei oder Origin-Einstellung nötig. Alte ORIGIN- und BIND_ADDRESS-Werte werden ignoriert. Das Passwort und Datenvolume bleiben erhalten.
+Direkter Zugriff und Reverse Proxy verwenden denselben HTTP-Port 3000 (bzw. den direkt in Compose gesetzten Host-Port). Für direkten HTTP-Zugriff ist keine Zusatzkonfiguration nötig. Für Proxy-Zugriff setzt die Anwendung eine explizite Liste vertrauenswürdiger Proxy-IP-Adressen voraus. Alte ORIGIN- und BIND_ADDRESS-Werte werden ignoriert. Das Passwort und Datenvolume bleiben erhalten.
 
 ## Zwei VMs
 
@@ -12,8 +12,15 @@ NGINX leitet an http://192.168.0.150:3000 weiter und setzt Host auf die ursprün
 
 ## Update
 
-Backup anlegen, extern sichern, `git fetch origin --tags` und `git checkout v1.0.7` ausführen. Falls aus einem früheren RC eine compose.override.yaml oder compose.remote-proxy.yaml für den zweiten Listener existiert, nur diese alte Proxy-Konfiguration entfernen bzw. eigene sonstige Einstellungen behalten. Dann docker compose config --quiet und docker compose up -d --build. Beide Zugangswege prüfen; ggf. erneut anmelden.
+Backup anlegen, extern sichern, `git fetch origin --tags` und `git checkout v1.0.8` ausführen. Falls aus einem früheren RC eine compose.override.yaml oder compose.remote-proxy.yaml für den zweiten Listener existiert, nur diese alte Proxy-Konfiguration entfernen bzw. eigene sonstige Einstellungen behalten. Dann docker compose config --quiet und docker compose up -d --build. Beide Zugangswege prüfen; ggf. erneut anmelden.
 
 ## Sicherheit
 
-Bewusst vereinfachter LAN-Betrieb: X-Forwarded-Proto kann von jedem erreichbaren Client gesetzt werden; der Server kann den tatsächlichen externen TLS-Status nicht unabhängig überprüfen. Darum nur im vertrauenswürdigen Heimnetz betreiben, Port 3000 per Proxmox-/Netzwerkfirewall begrenzen und keine Internetfreigabe einrichten. NGINX muss Host und X-Forwarded-Proto zuverlässig setzen. HTTP ist unverschlüsselt. Login-Throttling nutzt die TCP-Peer-IP, nicht frei übergebene Client-IP-Header; alle Clients hinter einem Proxy können sich daher ein Limit teilen. Sessions, Passwortprüfung und Same-Origin-Prüfung bleiben aktiv. HTTPS nutzt Secure-/HttpOnly-Cookies. Für eine öffentliche Bereitstellung wäre ein explizites Proxy-Vertrauensmodell nötig.
+Setze `TRUSTED_PROXY_IPS` auf die IP-Adressen der Reverse Proxys, wie sie am Shopping-Server als direkte TCP-Gegenstellen erscheinen. Setze `PUBLIC_ORIGIN` auf die externe Origin einschließlich Schema und gegebenenfalls Port, beispielsweise `https://list.home.arpa`. Der Proxy muss `Host`, `X-Forwarded-Proto` und `X-Forwarded-For` selbst überschreiben. Für direkte Verbindungen bleibt HTTP im privaten Netz verfügbar.
+
+
+## Passkeys (Stable und Develop)
+
+Passkeys benötigen einen vertrauenswürdigen HTTPS-DNS-Namen. Setze `PUBLIC_ORIGIN` auf die exakte Browser-Origin der jeweiligen Instanz (z. B. `https://list.home.arpa`, ohne abschließenden Slash) und `TRUSTED_PROXY_IPS` auf die tatsächliche TCP-Peer-IP des Reverse Proxys. Das Zertifikat muss auf dem Smartphone vertrauenswürdig sein. Eine öffentliche Internetfreigabe ist nicht notwendig. HTTP und IP-Adressen bleiben für den Passwortlogin nutzbar. Verwende getrennte Hostnamen für Stable und Develop.
+
+Einmal per Passwort anmelden, dann unter Einstellungen → Passkeys den Namen und das aktuelle Haushaltspasswort eingeben und den Passkey hinzufügen. Der Browser übernimmt die Gerätebestätigung (Face ID, Fingerabdruck oder PIN). Mehrere Passkeys sind möglich. Auf der Login-Seite erscheint die Passkey-Anmeldung, sobald für diese Origin ein Schlüssel registriert ist. Die Sitzung läuft 24 Stunden ab Anmeldung, nicht gleitend; das bisherige Passwort bleibt als Fallback erhalten. Ein Passwort-Reset widerruft auch alle Passkeys. Portable ZIP-Backups enthalten keine Passkeys; beim Import bleiben die Anmeldedaten der Zielinstanz unverändert.

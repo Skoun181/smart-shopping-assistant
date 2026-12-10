@@ -2,9 +2,12 @@
 services:
   shopping:
     build: .
-    image: smart-shopping-assistant:1.0.7
+    image: smart-shopping-assistant:1.0.8
     restart: unless-stopped
     init: true
+    environment:
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
     ports:
       - "3000:3000"
     volumes:

@@ -1,9 +1,12 @@
 # No .env required. Edit the image tag and host port directly.
 services:
   shopping:
-    image: ghcr.io/skoun181/smart-shopping-assistant:1.0.7
+    image: ghcr.io/skoun181/smart-shopping-assistant:1.0.8
     restart: unless-stopped
     init: true
+    environment:
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
     ports:
       - "3000:3000"
     volumes:
