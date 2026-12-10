@@ -142,6 +142,8 @@ GHCR-Tag `develop`, Host-Port 3008, separates Volume. Diese Vorschau nie mit Pro
 4. Passwort erstellen. Danach gelangst du zur Anwendung.
 5. Künftige Anmeldungen benötigen nur dieses Passwort, keinen Benutzernamen.
 
+**Develop:** Sitzungen laufen nach 24 Stunden ab. Über einen vertrauenswürdigen HTTPS-DNS-Namen lassen sich in Einstellungen → Passkeys nach Passwortbestätigung Passkeys hinzufügen oder entfernen. Passwortlogin bleibt verfügbar. Details: [Netzwerkzugriff und Passkeys](docs/network-access.md). Passwort-Reset widerruft auch Passkeys; portable ZIP-Backups enthalten keine Anmeldedaten.
+
 Der Salt/Hash (scrypt) wird in SQLite gespeichert, nicht das Klartextpasswort. Ohne das Datenvolume wird auch die Login-Konfiguration nicht erhalten. Die Einrichtung wird nach dem ersten erfolgreichen Anlegen serverseitig gesperrt.
 
 ## Port und Version ändern

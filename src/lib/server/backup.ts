@@ -19,11 +19,11 @@ export const BACKUP_TABLES=[
   'product_variants','shopping_items','pantry_items','pantry_imports',
   'shopping_pantry_transfers'
 ] as const;
-const OMITTED=['schema_migrations','sessions','login_attempts','change_events','settings','shopping_operations'];
+const OMITTED=['schema_migrations','sessions','login_attempts','change_events','settings','shopping_operations','passkeys','passkey_challenges'];
 const MAX_DATA_BYTES=24*1024*1024;
 const MAX_ROWS=100000;
 const SAFETY_BACKUP_RETENTION=5;
-const TECHNICAL_MIGRATIONS=new Set(['0005_shopping_operations.sql']);
+const TECHNICAL_MIGRATIONS=new Set(['0005_shopping_operations.sql','0006_passkeys_and_daily_sessions.sql']);
 function fail(message:string):never{throw new Error(message);}
 function appVersion():string{
   const value=JSON.parse(readFileSync(join(process.cwd(),'package.json'),'utf8')).version as unknown;

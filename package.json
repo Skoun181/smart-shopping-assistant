@@ -17,6 +17,8 @@
     "db:backup": "node scripts/backup.mjs"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "13.3.0",
+    "@simplewebauthn/server": "13.3.2",
     "@sveltejs/adapter-node": "^6.0.2",
     "@sveltejs/kit": "^3.3.0",
     "better-sqlite3": "^13.2.0",
