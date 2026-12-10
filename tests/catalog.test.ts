@@ -15,7 +15,14 @@ describe('baseline security and schema checks',()=>{
     expect(env).not.toContain('password123');
     for(const file of ['compose.yaml','compose.registry.yaml','compose.dockerhub.yaml','compose.develop.yaml','compose.synology.yaml']){
       const contents=readFileSync(file,'utf8');
-      expect(contents).not.toMatch(/env_file:|APP_PASSWORD_HASH|\$\{/);
+      // Only these two optional reverse-proxy settings may use interpolation.
+      // An empty default preserves direct LAN access without a .env file.
+      expect(contents).toContain('TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}');
+      expect(contents).toContain('PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}');
+      const withoutOptionalProxySettings=contents
+        .replace('TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}','')
+        .replace('PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}','');
+      expect(withoutOptionalProxySettings).not.toMatch(/env_file:|APP_PASSWORD_HASH|\$\{/);
     }
   });
 });
