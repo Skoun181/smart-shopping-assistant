@@ -7,6 +7,11 @@ describe('baseline security and schema checks',()=>{
     expect(sql).toContain('CREATE TABLE IF NOT EXISTS product_variants');
     expect(sql).toContain('CHECK (quantity > 0');
   });
+  test('health endpoint derives release version from package metadata',()=>{
+    const source=readFileSync('src/routes/api/v1/health/+server.ts','utf8');
+    expect(source).toContain("'package.json'");
+    expect(source).not.toMatch(/version\s*:\s*['"]\d+\.\d+\.\d+['"]/);
+  });
   test('one shared LAN and proxy port by default',()=>{
     const env=readFileSync('.env.example','utf8');
     const compose=readFileSync('compose.yaml','utf8');
