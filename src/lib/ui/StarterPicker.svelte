@@ -28,6 +28,7 @@
   let saving=false;
   let message='';
   let searchInput:HTMLInputElement;
+  let closeButton:HTMLButtonElement;
   let dialog:HTMLElement;
   $: selectedCount = Object.keys(choices).length;
   $: filtered = products.filter((p) => (displayName(p)+' '+p.name_de+' '+(p.brand??'')).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
@@ -35,8 +36,10 @@
   $: valid = selectedCount > 0 && Object.values(choices).every((choice)=>Number.isFinite(choice.quantity) && choice.quantity>0 && choice.quantity<=1000000);
 
   onMount(() => {
-    // Keep keyboard navigation within the dialog while it is open.
-    searchInput?.focus();
+    // Keep focus inside the picker without opening a touch keyboard on mount.
+    const touchLayout = window.matchMedia('(max-width: 800px), (pointer: coarse)').matches;
+    const target = initial || touchLayout ? closeButton : searchInput;
+    target?.focus({ preventScroll: true });
   });
   function keyboard(event:KeyboardEvent) {
     if (event.key === 'Escape' && !saving) {event.preventDefault();onClose();}
@@ -85,7 +88,7 @@
           <p id="starter-desc">{tr('Tippe mehrere Produktkacheln an – wie beim Auswählen von Fotos.','Tap multiple product tiles, just like selecting photos.')}</p>
         </div>
       </div>
-      <button class="close" type="button" onclick={onClose} disabled={saving} aria-label={tr('Schließen','Close')}>✕</button>
+      <button class="close" bind:this={closeButton} type="button" onclick={onClose} disabled={saving} aria-label={tr('Schließen','Close')}>✕</button>
     </header>
     <div class="searchbar">
       <span aria-hidden="true">⌕</span>
@@ -178,8 +181,8 @@
 </div>
 
 <style>
-  .scrim{position:fixed;inset:0;background:rgba(2,6,13,.84);backdrop-filter:blur(7px);z-index:35;display:grid;place-items:center;padding:14px;color:#edf5f8}
-  .picker{background:#1d242d;border:1px solid #44515e;border-radius:24px;box-shadow:0 22px 90px #0009;width:min(100%,1100px);max-height:calc(100dvh - 28px);min-height:min(740px,calc(100dvh - 28px));display:flex;flex-direction:column;overflow:hidden}
+  .scrim{position:fixed;inset:0;background:rgba(2,6,13,.84);backdrop-filter:blur(7px);z-index:35;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));grid-template-rows:minmax(0,1fr);color:#edf5f8}
+  .picker{background:#1d242d;border:1px solid #44515e;border-radius:24px;box-shadow:0 22px 90px #0009;width:min(100%,1100px);max-height:100%;min-height:min(740px,100%);display:flex;flex-direction:column;overflow:hidden}
   .picker-header{padding:26px 28px 18px;display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-shrink:0}
   .hero{display:flex;gap:15px;align-items:center}.hero-emoji{font-size:34px;background:var(--accent-soft,#284239);border-radius:16px;padding:14px}
   .eyebrow{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--accent,#a7f3d0);margin:0 0 6px}
@@ -221,5 +224,11 @@
   @media(max-width:820px){.free-entry{margin:0 18px 10px}}
   @media(max-width:820px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.picker-header{padding:20px 18px 14px}.searchbar{margin:0 18px 12px}.picker-scroll{padding:0 18px 14px}footer{padding:13px 18px}}
   @media(max-width:580px){.free-entry{align-items:stretch;flex-direction:column}}
-  @media(max-width:580px){.scrim{padding:0}.picker{width:100%;height:100dvh;max-height:100dvh;min-height:0;border-radius:0}.hero-emoji{font-size:23px;padding:11px}.picker-header{gap:8px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile-button{min-height:113px;padding:14px 6px 10px}.illustration{font-size:31px}.product-name{font-size:12px}.tile-options{gap:5px;padding:7px}.total{display:none}.footer-actions{width:100%;justify-content:flex-end}.footer-actions .clear{margin-right:auto}.selection{display:flex;align-items:baseline;gap:6px}footer{gap:7px}.category-toggle{padding:10px 12px}}
+  @media(max-width:580px){
+    .scrim{padding:0}
+    .picker{width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    .close,.footer-actions button,.free-entry button{min-height:44px}
+    .close{min-width:44px}
+    label input,label select{min-height:44px}
+    .hero-emoji{font-size:23px;padding:11px}.picker-header{gap:8px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile-button{min-height:113px;padding:14px 6px 10px}.illustration{font-size:31px}.product-name{font-size:12px}.tile-options{gap:5px;padding:7px}.total{display:none}.footer-actions{width:100%;justify-content:flex-end;flex-wrap:wrap}.footer-actions .clear{margin-right:auto}.selection{display:flex;align-items:baseline;gap:6px}footer{gap:7px}.category-toggle{padding:10px 12px}}
 </style>

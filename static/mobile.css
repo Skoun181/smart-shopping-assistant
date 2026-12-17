@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+}
+
+@media (max-width: 800px), (pointer: coarse) {
+  /* iOS can zoom focused fields whose font size is smaller than 16px. */
+  input:not([type="checkbox"], [type="radio"], [type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
