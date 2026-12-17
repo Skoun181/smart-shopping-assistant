@@ -1,7 +1,7 @@
 # No .env required. Edit the image tag and host port directly.
 services:
   shopping:
-    image: docker.io/skoun181/smart-shopping-assistant:1.0.8
+    image: docker.io/skoun181/smart-shopping-assistant:1.0.9
     restart: unless-stopped
     init: true
     environment:

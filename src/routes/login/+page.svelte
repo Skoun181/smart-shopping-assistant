@@ -71,8 +71,12 @@
   </section>
 </main>
 <style>
-  .login{min-height:100vh;display:grid;place-items:center;background:#111419;color:#f4f7f6;font-family:system-ui,sans-serif;padding:20px}
-  .card{box-sizing:border-box;width:min(100%,430px);padding:36px;background:#1e252d;border:1px solid #35404c;border-radius:24px;text-align:center}
+  .login{
+    box-sizing:border-box;min-height:100vh;min-height:100dvh;display:grid;place-items:center;
+    background:#111419;color:#f4f7f6;font-family:system-ui,sans-serif;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  }
+  .card{box-sizing:border-box;width:min(100%,430px);padding:clamp(18px,7vw,36px);background:#1e252d;border:1px solid #35404c;border-radius:24px;text-align:center}
   .logo{font-size:44px}h1{font-size:29px;margin:10px 0}p{color:#aab4bf}form{text-align:left;margin-top:26px;display:grid;gap:12px}
   label{font-size:13px;color:#cdd6df}input{height:50px;border-radius:11px;background:#131920;border:1px solid #647080;color:white;padding:0 14px;min-width:0}
   button{margin-top:8px;height:50px;background:#a7f3d0;color:#14221f;border:0;border-radius:12px;font-weight:700;cursor:pointer}
