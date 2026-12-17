@@ -2,7 +2,7 @@
 services:
   shopping:
     build: .
-    image: smart-shopping-assistant:1.0.8
+    image: smart-shopping-assistant:1.0.9
     restart: unless-stopped
     init: true
     environment:
